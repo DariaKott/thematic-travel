@@ -22,7 +22,10 @@ async function getVenue(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { venue, details } = await getVenue(params);
-  return { title: venue.title, description: details.introduction };
+  return {
+    title: details.heading ?? venue.title,
+    description: details.metaDescription ?? details.introduction ?? venue.cardDescription,
+  };
 }
 
 export default async function VenuePage({ params }: Props) {

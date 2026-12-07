@@ -26,7 +26,7 @@ export const ru = {
   venueDetails: {
     spacesPhotos: "Фотографии пространств площадки",
     accommodationPhotos: "Фотографии проживания",
-    more: "Подробнее о площадке",
+    more: "Подробнее",
     back: "Все площадки",
     keyFacts: "Главные параметры",
     formats: "Форматы мероприятий",
@@ -43,6 +43,7 @@ export const ru = {
     hectares: "га",
     participants: { one: "участника", few: "участников", many: "участников", other: "участников" },
     rooms: { one: "номер", few: "номера", many: "номеров", other: "номера" },
+    apartments: { one: "апартамент", few: "апартамента", many: "апартаментов", other: "апартамента" },
     guests: { one: "гостя", few: "гостей", many: "гостей", other: "гостей" },
     sleepingPlaces: { one: "спальное место", few: "спальных места", many: "спальных мест", other: "спального места" },
   },

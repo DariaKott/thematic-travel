@@ -8,15 +8,24 @@ import styles from "./VenueDetailsPage.module.css";
 
 const copy = ru.venueDetails;
 
+function EmphasizedText({ text }: { text: string }) {
+  return text.split(/(\*\*[^*]+\*\*)/).map((part, index) =>
+    index % 2 === 0 ? part : <strong key={index}>{part.slice(2, -2)}</strong>,
+  );
+}
+
 function Paragraphs({ paragraphs }: { paragraphs: readonly string[] }) {
-  return paragraphs.map((text) => {
-    const parts = text.split(/(\*\*[^*]+\*\*)/);
-    return (
-      <p key={text}>
-        {parts.map((part, index) => index % 2 === 0 ? part : <strong key={index}>{part.slice(2, -2)}</strong>)}
-      </p>
-    );
-  });
+  return paragraphs.map((text) => <p key={text}><EmphasizedText text={text} /></p>);
+}
+
+function FormatList({ items }: { items?: readonly string[] }) {
+  if (!items?.length) return null;
+
+  return (
+    <ul className={styles.formats}>
+      {items.map((item) => <li key={item}><EmphasizedText text={item} /></li>)}
+    </ul>
+  );
 }
 
 function SectionPhotos({ photos }: { photos?: readonly VenuePhoto[] }) {
@@ -42,6 +51,7 @@ export function VenueDetailsPage({ venue, details }: { venue: Venue; details: Ve
     venue.overnightCapacity === undefined ? undefined : `${copy.upTo} ${venueCount(venue.overnightCapacity, copy.guests)} ${copy.withStay}`,
     venue.areaHectares === undefined ? undefined : `${venueAreaLabel(venue.areaHectares)} ${copy.ofGrounds}`,
     dining ? undefined : restaurant,
+    ...(details.additionalFacts ?? []),
   ].filter(Boolean);
   const showFormats = formats && (formats.items?.length || formats.paragraphs.length || formats.photos?.length);
   const showAccommodation = roomLabel ||
@@ -54,9 +64,9 @@ export function VenueDetailsPage({ venue, details }: { venue: Venue; details: Ve
         <Link href="/#venues" className={styles.link}>{copy.back}</Link>
       </div>
       <header className={styles.hero}>
-        <h1>{venue.title}</h1>
+        <h1>{details.heading ?? venue.title}</h1>
         {details.propertyName && <p className={styles.propertyName}>{details.propertyName}</p>}
-        <p className={styles.subtitle}>{details.introduction}</p>
+        {details.introduction && <p className={styles.subtitle}>{details.introduction}</p>}
         {facts.length > 0 && (
           <ul className={styles.facts} aria-label={copy.keyFacts}>
             {facts.map((fact) => <li key={fact}>{fact}</li>)}
@@ -89,11 +99,7 @@ export function VenueDetailsPage({ venue, details }: { venue: Venue; details: Ve
       {showFormats ? (
         <section className={styles.section} aria-labelledby="venue-formats">
           <h2 id="venue-formats">{formats.heading ?? copy.formats}</h2>
-          {formats.items?.length ? (
-            <ul className={styles.formats}>
-              {formats.items.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          ) : null}
+          <FormatList items={formats.items} />
           <Paragraphs paragraphs={formats.paragraphs} />
           <SectionPhotos photos={formats.photos} />
         </section>
@@ -132,6 +138,15 @@ export function VenueDetailsPage({ venue, details }: { venue: Venue; details: Ve
           <SectionPhotos photos={section.photos} />
         </section>
       ) : null)}
+
+      {details.sections?.map(({ heading, paragraphs, items, photos }) => (
+        <section className={styles.section} key={heading}>
+          <h2>{heading}</h2>
+          <Paragraphs paragraphs={paragraphs} />
+          <FormatList items={items} />
+          <SectionPhotos photos={photos} />
+        </section>
+      ))}
 
       {(planning?.paragraphs.length || contact) ? (
         <section className={styles.section} aria-labelledby="venue-contact">
